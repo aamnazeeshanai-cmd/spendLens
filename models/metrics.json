@@ -1,0 +1,335 @@
+{
+  "dataset": {
+    "rows": 6000,
+    "synthetic": true,
+    "merchants": 527,
+    "train_rows": 4704,
+    "test_rows": 1296,
+    "train_merchants": 421,
+    "test_merchants": 106,
+    "class_counts": {
+      "Food & Dining": 1140,
+      "Groceries": 960,
+      "Transport": 900,
+      "Bills & Utilities": 720,
+      "Shopping": 660,
+      "Entertainment": 420,
+      "Health": 360,
+      "Rent": 300,
+      "Education": 300,
+      "Travel": 240
+    },
+    "missing_merchant_pct": 0.034,
+    "refund_pct": 0.031
+  },
+  "model": {
+    "name": "TF-IDF (character n-grams) + amount/date features + Logistic Regression (balanced)",
+    "threshold": 0.6
+  },
+  "overall": {
+    "accuracy": 0.867,
+    "macro_f1": 0.826,
+    "weighted_f1": 0.867
+  },
+  "per_class": [
+    {
+      "category": "Bills & Utilities",
+      "precision": 0.828,
+      "recall": 0.909,
+      "f1": 0.867,
+      "support": 143
+    },
+    {
+      "category": "Education",
+      "precision": 0.653,
+      "recall": 0.8,
+      "f1": 0.719,
+      "support": 40
+    },
+    {
+      "category": "Entertainment",
+      "precision": 0.888,
+      "recall": 0.868,
+      "f1": 0.878,
+      "support": 91
+    },
+    {
+      "category": "Food & Dining",
+      "precision": 0.929,
+      "recall": 0.958,
+      "f1": 0.944,
+      "support": 384
+    },
+    {
+      "category": "Groceries",
+      "precision": 0.938,
+      "recall": 0.849,
+      "f1": 0.891,
+      "support": 265
+    },
+    {
+      "category": "Health",
+      "precision": 0.638,
+      "recall": 0.652,
+      "f1": 0.645,
+      "support": 92
+    },
+    {
+      "category": "Rent",
+      "precision": 0.926,
+      "recall": 0.806,
+      "f1": 0.862,
+      "support": 31
+    },
+    {
+      "category": "Shopping",
+      "precision": 0.778,
+      "recall": 0.768,
+      "f1": 0.773,
+      "support": 82
+    },
+    {
+      "category": "Transport",
+      "precision": 0.959,
+      "recall": 0.817,
+      "f1": 0.883,
+      "support": 115
+    },
+    {
+      "category": "Travel",
+      "precision": 0.723,
+      "recall": 0.887,
+      "f1": 0.797,
+      "support": 53
+    }
+  ],
+  "comparison": [
+    {
+      "model": "Naive Bayes (text only)",
+      "accuracy": 0.7546,
+      "macro_f1": 0.7156
+    },
+    {
+      "model": "Logistic Regression (text only)",
+      "accuracy": 0.814,
+      "macro_f1": 0.7587
+    },
+    {
+      "model": "Logistic Regression (text + amount/date features)",
+      "accuracy": 0.8665,
+      "macro_f1": 0.8258
+    }
+  ],
+  "thresholds": [
+    {
+      "t": 0.0,
+      "auto_pct": 1.0,
+      "accuracy": 0.867
+    },
+    {
+      "t": 0.4,
+      "auto_pct": 0.886,
+      "accuracy": 0.945
+    },
+    {
+      "t": 0.5,
+      "auto_pct": 0.84,
+      "accuracy": 0.961
+    },
+    {
+      "t": 0.6,
+      "auto_pct": 0.782,
+      "accuracy": 0.975
+    },
+    {
+      "t": 0.7,
+      "auto_pct": 0.725,
+      "accuracy": 0.986
+    },
+    {
+      "t": 0.8,
+      "auto_pct": 0.651,
+      "accuracy": 0.999
+    }
+  ],
+  "robustness": [
+    {
+      "test": "Unseen merchants (the test set itself)",
+      "note": "merchants never seen in training",
+      "model_accuracy": 0.867,
+      "auto_pct": 0.772,
+      "auto_accuracy": 0.976
+    },
+    {
+      "test": "Misspellings (2 random typos per field)",
+      "note": "characters dropped, swapped or replaced",
+      "model_accuracy": 0.852,
+      "auto_pct": 0.715,
+      "auto_accuracy": 0.986
+    },
+    {
+      "test": "Missing description AND merchant",
+      "note": "no text: always sent to review",
+      "model_accuracy": 0.305,
+      "auto_pct": 0.0,
+      "auto_accuracy": null
+    },
+    {
+      "test": "Unusual amounts (all amounts x25)",
+      "note": "very large payments are flagged for review",
+      "model_accuracy": 0.46,
+      "auto_pct": 0.155,
+      "auto_accuracy": 0.478
+    },
+    {
+      "test": "Refunds in the test set (n=30)",
+      "note": "negative amounts",
+      "model_accuracy": 0.9,
+      "auto_pct": 0.8,
+      "auto_accuracy": 1.0
+    },
+    {
+      "test": "Simulated refunds (300 payments turned negative)",
+      "note": "same merchants, sign flipped",
+      "model_accuracy": 0.833,
+      "auto_pct": 0.757,
+      "auto_accuracy": 0.956
+    }
+  ],
+  "confusion": {
+    "labels": [
+      "Bills & Utilities",
+      "Education",
+      "Entertainment",
+      "Food & Dining",
+      "Groceries",
+      "Health",
+      "Rent",
+      "Shopping",
+      "Transport",
+      "Travel"
+    ],
+    "matrix": [
+      [
+        130,
+        1,
+        1,
+        0,
+        2,
+        4,
+        0,
+        3,
+        0,
+        2
+      ],
+      [
+        0,
+        32,
+        1,
+        0,
+        0,
+        0,
+        1,
+        3,
+        0,
+        3
+      ],
+      [
+        1,
+        0,
+        79,
+        4,
+        0,
+        1,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        368,
+        9,
+        4,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        3,
+        13,
+        2,
+        4,
+        225,
+        10,
+        0,
+        4,
+        1,
+        3
+      ],
+      [
+        5,
+        1,
+        4,
+        13,
+        4,
+        60,
+        0,
+        0,
+        1,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        0,
+        0,
+        6
+      ],
+      [
+        17,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        63,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        5,
+        0,
+        14,
+        0,
+        0,
+        94,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        0,
+        47
+      ]
+    ]
+  }
+}

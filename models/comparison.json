@@ -1,0 +1,17 @@
+[
+  {
+    "model": "Naive Bayes (text only)",
+    "accuracy": 0.7546,
+    "macro_f1": 0.7156
+  },
+  {
+    "model": "Logistic Regression (text only)",
+    "accuracy": 0.814,
+    "macro_f1": 0.7587
+  },
+  {
+    "model": "Logistic Regression (text + amount/date features)",
+    "accuracy": 0.8665,
+    "macro_f1": 0.8258
+  }
+]
