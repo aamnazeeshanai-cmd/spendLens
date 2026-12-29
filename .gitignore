@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+
+# Local user database (contains user accounts and their transactions): NEVER commit
+data/app.db
+data/app.db-wal
+data/app.db-shm
+*.db
+*.sqlite3
+
+# Real financial files must never be committed
+*statement*.pdf
+*bank*.csv
+secrets.*
+
+# Editors / OS / test output
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+shots/
