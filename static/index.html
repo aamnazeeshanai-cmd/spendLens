@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpendLens · AI expense tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='46' cy='46' r='28' fill='none' stroke='%230f766e' stroke-width='12'/%3E%3Cline x1='68' y1='68' x2='90' y2='90' stroke='%230f766e' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN / SIGN UP ============ -->
+<div id="auth" class="auth hidden">
+  <div class="auth-art">
+    <div class="art-brand"><span class="lens"></span> SpendLens</div>
+    <h1>See what your money is really doing.</h1>
+    <p>An AI that reads messy bank-statement lines, sorts them into categories, and tells you when it is not sure.</p>
+    <ul class="points">
+      <li>Private: every account only sees its own records</li>
+      <li>Passwords are hashed, never stored as text</li>
+      <li>Account numbers are masked automatically</li>
+    </ul>
+    <div class="art-circles"><i></i><i></i><i></i></div>
+  </div>
+  <div class="auth-form">
+    <select class="colorSel auth-color" aria-label="Colour theme"><option value="teal">Teal</option><option value="ocean">Ocean</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="sunset">Sunset</option></select>
+    <div class="auth-box">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-auth="login" type="button">Log in</button>
+        <button class="tab" data-auth="signup" type="button">Create account</button>
+      </div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="muted" id="authSub">Log in to see your dashboard.</p>
+      <label for="aUser">Username</label>
+      <input id="aUser" type="text" autocomplete="username" maxlength="30" placeholder="e.g. sara_k">
+      <label for="aPass">Password</label>
+      <div class="pw"><input id="aPass" type="password" autocomplete="current-password" maxlength="128" placeholder="At least 8 characters">
+        <button type="button" id="pwToggle" class="ghost sm">Show</button></div>
+      <p class="hint hidden" id="pwHint">Use 8 or more characters. No e-mail or personal details are collected.</p>
+      <div class="error hidden" id="authError"></div>
+      <button class="btn primary wide" id="authBtn" type="button">Log in</button>
+      <p class="tiny muted">Coursework tool: please use fictional data only, never real bank statements.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="nav">
+    <div class="nav-in">
+      <div class="brand"><span class="lens"></span><b>SpendLens</b></div>
+      <nav id="nav">
+        <button data-view="dashboard" class="active">Dashboard</button>
+        <button data-view="add">Add</button>
+        <button data-view="transactions">Transactions<span class="count hidden" id="navCount">0</span></button>
+        <button data-view="import">Import</button>
+        <button data-view="model">Model</button>
+      </nav>
+      <div class="nav-right">
+        <select id="currency" aria-label="Currency"><option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option></select>
+        <select id="colorSel" class="colorSel" aria-label="Colour theme" title="Colour theme"><option value="teal">Teal</option><option value="ocean">Ocean</option><option value="violet">Violet</option><option value="rose">Rose</option><option value="sunset">Sunset</option></select>
+        <button class="icon" id="themeBtn" aria-label="Switch theme" title="Switch theme"></button>
+        <div class="menu-wrap">
+          <button class="user" id="userBtn"><span class="avatar" id="avatar">U</span><span id="userName">user</span></button>
+          <div class="menu hidden" id="menu">
+            <button id="exportAll">Export my data (CSV)</button>
+            <button id="logoutBtn">Log out</button>
+            <button id="deleteBtn" class="danger-t">Delete my account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- Dashboard -->
+    <section class="view" id="view-dashboard">
+      <div class="page-head"><div><h1>Dashboard</h1><p class="muted">Your spending, sorted by AI.</p></div></div>
+      <div class="card filters">
+        <label>From <input type="date" id="dFrom"></label>
+        <label>To <input type="date" id="dTo"></label>
+        <div class="presets" id="presets">
+          <button data-p="all" class="chip active">All time</button>
+          <button data-p="month" class="chip">This month</button>
+          <button data-p="30" class="chip">Last 30 days</button>
+          <button data-p="90" class="chip">Last 3 months</button>
+          <button data-p="year" class="chip">This year</button>
+        </div>
+      </div>
+      <div id="banner"></div>
+      <div id="dashBody"></div>
+    </section>
+
+    <!-- Add -->
+    <section class="view" id="view-add">
+      <div class="page-head"><div><h1>Add a transaction</h1><p class="muted">Type it like it appears on a statement. The AI picks the category.</p></div></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="field"><label for="fMerchant">Merchant <span class="muted">(optional)</span></label>
+            <input id="fMerchant" type="text" maxlength="80" placeholder="e.g. Saffron Kitchen"></div>
+          <div class="field"><label for="fDesc">Description</label>
+            <input id="fDesc" type="text" maxlength="200" placeholder="e.g. POS PURCHASE ORDER #4410"></div>
+          <div class="row2">
+            <div class="field"><label for="fAmt">Amount <span class="muted">(negative = refund)</span></label>
+              <input id="fAmt" type="number" step="any" placeholder="0.00"></div>
+            <div class="field"><label for="fDate">Date</label><input id="fDate" type="date"></div>
+          </div>
+          <div class="error hidden" id="addError"></div>
+          <button class="btn primary wide" id="addBtn" type="button">Categorize &amp; save</button>
+          <p class="tiny muted">Long numbers (account or phone numbers) are masked automatically before saving.</p>
+          <div class="examples"><span class="muted tiny">Try:</span><div id="examples"></div></div>
+        </div>
+        <div class="card" id="result"></div>
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section class="view" id="view-transactions">
+      <div class="page-head"><div><h1>Transactions</h1><p class="muted">Search, filter and correct any category.</p></div>
+        <div><button class="btn ghost" id="exportBtn" type="button">Export CSV</button></div></div>
+      <div class="card filters">
+        <input type="text" id="tQ" placeholder="Search merchant or description…" class="grow">
+        <select id="tCat"></select>
+        <select id="tStatus"><option value="">Any status</option><option value="review">Needs review</option><option value="corrected">Corrected by me</option><option value="auto">Auto-categorized</option></select>
+        <label>From <input type="date" id="tFrom"></label>
+        <label>To <input type="date" id="tTo"></label>
+      </div>
+      <div class="card flush" id="txBox"></div>
+    </section>
+
+    <!-- Import -->
+    <section class="view" id="view-import">
+      <div class="page-head"><div><h1>Import a CSV</h1><p class="muted">Categorize many transactions at once.</p></div></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="drop" id="drop"><div class="drop-ic">⬆</div><b>Drop a CSV file here</b><span class="muted">or click to choose</span>
+            <input type="file" id="file" accept=".csv,text/csv" class="hidden"></div>
+          <p class="tiny muted">Columns (any order): <b>date</b>, <b>merchant</b>, <b>description</b>, <b>amount</b>. Description or merchant is needed; a negative amount means a refund. Up to 2000 rows.</p>
+          <div class="notice">Use <b>fictional or synthetic data only</b>. Never upload real bank statements. Account numbers are masked, but do not rely on that.</div>
+          <button class="btn ghost" id="sampleBtn" type="button">Download a sample CSV</button>
+        </div>
+        <div class="card" id="importBox"></div>
+      </div>
+    </section>
+
+    <!-- Model -->
+    <section class="view" id="view-model">
+      <div class="page-head"><div><h1>The model</h1><p class="muted">How it works and how well it performs on merchants it has never seen.</p></div></div>
+      <div id="modelBody"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
