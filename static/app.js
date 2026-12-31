@@ -147,8 +147,20 @@ function render() {
   if (S.view === "transactions") { loadTx(true); }
   if (S.view === "model") { loadModel(); }
 }
+var noteClosed = "";
+function showNote(review, count) {
+  var key = review + ":" + count;
+  var text = review ? review + (review === 1 ? " transaction needs" : " transactions need") + " your review"
+    : count ? "All clear: nothing needs review" : "Welcome! Add or import a transaction to get started";
+  $("noteText").textContent = text;
+  $("noteAct").textContent = review ? "Review now" : "Add transaction";
+  $("noteBar").classList.toggle("warn", !!review);
+  $("noteBar").classList.toggle("hidden", noteClosed === key);
+  $("noteClose").onclick = function () { noteClosed = key; $("noteBar").classList.add("hidden"); };
+  $("noteAct").onclick = function () { document.querySelector('#nav [data-view="' + (review ? "transactions" : "add") + '"]').click(); };
+}
 function refreshBadge() {
-  api("/api/summary").then(function (s) { var n = s.kpis.review; var b = $("navCount"); b.textContent = n; b.classList.toggle("hidden", !n); });
+  api("/api/summary").then(function (s) { showNote(s.kpis.review, s.kpis.count); var n = s.kpis.review; var b = $("navCount"); b.textContent = n; b.classList.toggle("hidden", !n); });
 }
 
 /* ============ dashboard ============ */
@@ -179,6 +191,7 @@ function loadDashboard() {
 }
 
 function renderDashboard(sum, recent, all) {
+  showNote(all.kpis.review, all.kpis.count);
   var nb = $("navCount"); nb.textContent = all.kpis.review; nb.classList.toggle("hidden", !all.kpis.review);
   if (all.kpis.count === 0) {
     show("banner", false); $("banner").innerHTML = "";
